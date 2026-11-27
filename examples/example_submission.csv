@@ -1,0 +1,13 @@
+alert_id,verdict,priority,escalate,reason
+A-001,true_positive,P1,yes,"87 failures then success from the same external IP on an internet-facing server; new user created afterwards"
+A-002,true_positive,P3,no,"Port scan from the internet; only 443 open and nothing followed. Block the IP"
+A-003,benign_true_positive,P4,no,"Authorised scanner inside change window CHG-2041"
+A-004,true_positive,P1,yes,"Word spawned hidden encoded PowerShell, new external connection and a scheduled task on a finance laptop"
+A-005,true_positive,P3,yes,"Two countries in 8 minutes"
+A-006,true_positive,P1,yes,"Audit log cleared on a domain controller by a service account from an unusual host, no change ticket"
+A-007,true_positive,P2,yes,"2.3 GB first-time upload at night after an archive was created"
+A-008,false_positive,P4,no,"Failures came from his own laptop after a password change"
+A-009,true_positive,P3,no,"Phishing email, handled by purging it"
+A-010,true_positive,P2,yes,"DGA-like lookups with 96% NXDOMAIN"
+A-011,benign_true_positive,P4,no,"Approved change CHG-2055 by the on-duty admin"
+A-012,benign_true_positive,P4,no,"EICAR test file in the training lab, quarantined"

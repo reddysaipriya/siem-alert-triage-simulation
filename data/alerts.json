@@ -1,0 +1,149 @@
+[
+  {
+    "id": "A-001", "time": "2026-03-14 02:19:02", "tool_severity": "high",
+    "rule": "Successful login after multiple failed logins",
+    "host": "srv01", "user": "admin", "src_ip": "203.0.113.45",
+    "asset": {"name": "srv01", "criticality": "high", "note": "Internet-facing Linux jump server"},
+    "evidence": [
+      "02:14:07 sshd: Failed password for admin from 203.0.113.45 port 44328",
+      "... 87 failures in 4 min 33 s, all for 'admin'",
+      "02:18:40 sshd: Accepted password for admin from 203.0.113.45 port 51822",
+      "02:19:22 sudo: admin : COMMAND=/usr/sbin/useradd svc_backup"
+    ],
+    "context": ["203.0.113.45 is not a company IP and has no VPN or change record.", "'admin' is a shared account and MFA is not enforced on SSH."]
+  },
+  {
+    "id": "A-002", "time": "2026-03-14 02:10:03", "tool_severity": "medium",
+    "rule": "Port scan detected from external IP",
+    "host": "web-01", "user": "-", "src_ip": "198.51.100.7",
+    "asset": {"name": "web-01", "criticality": "medium", "note": "Public web server (10.0.0.5)"},
+    "evidence": [
+      "02:10:01 DENY 198.51.100.7 -> 10.0.0.5 port 21",
+      "02:10:01 DENY 198.51.100.7 -> 10.0.0.5 port 22",
+      "... 28 ports probed in 3 seconds: 27 denied, 443 allowed",
+      "No further traffic from 198.51.100.7 in the following 24 hours"
+    ],
+    "context": ["443 is meant to be open on this server.", "No login attempts or web attacks were seen from this IP."]
+  },
+  {
+    "id": "A-003", "time": "2026-03-14 02:31:40", "tool_severity": "high",
+    "rule": "Internal host scanning many systems",
+    "host": "scan-01", "user": "svc_nessus", "src_ip": "10.0.5.15",
+    "asset": {"name": "scan-01", "criticality": "low", "note": "Vulnerability scanner"},
+    "evidence": [
+      "10.0.5.15 contacted 240 internal hosts on ports 1-1024 within 20 minutes",
+      "Traffic pattern matches a standard authenticated scan profile"
+    ],
+    "context": ["10.0.5.15 is the authorised Nessus scanner.", "Change ticket CHG-2041 covers scanning from 02:00 to 04:00 tonight."]
+  },
+  {
+    "id": "A-004", "time": "2026-03-14 11:42:14", "tool_severity": "high",
+    "rule": "Office application spawned PowerShell",
+    "host": "FIN-LT-07", "user": "ananya", "src_ip": "10.0.3.41",
+    "asset": {"name": "FIN-LT-07", "criticality": "high", "note": "Finance team laptop with access to payment systems"},
+    "evidence": [
+      "11:42:10 WINWORD.EXE opened Invoice_March.docm from C:\\Users\\ananya\\Downloads",
+      "11:42:14 WINWORD.EXE -> powershell.exe -nop -w hidden -enc JABzAD0ATgBlAHcA... (Base64)",
+      "11:42:19 powershell.exe connected to 203.0.113.99:443 (never contacted by any company host before)",
+      "11:42:31 scheduled task 'UpdateCheck' created"
+    ],
+    "context": ["An email with the .docm attachment arrived at 11:40 from an external sender."]
+  },
+  {
+    "id": "A-005", "time": "2026-03-14 08:10:22", "tool_severity": "medium",
+    "rule": "Impossible travel",
+    "host": "cloud-signin", "user": "priya", "src_ip": "198.51.100.200",
+    "asset": {"name": "priya account", "criticality": "medium", "note": "Standard user account"},
+    "evidence": [
+      "08:02 sign-in priya@corp.example from Hyderabad, IN, device laptop-priya (ID 7f3a), MFA satisfied",
+      "08:10 sign-in from Frankfurt, DE, same device ID 7f3a, MFA satisfied",
+      "08:10 source IP belongs to a commercial VPN provider"
+    ],
+    "context": ["Priya uses the company-approved VPN client, which has a Frankfurt exit node."]
+  },
+  {
+    "id": "A-006", "time": "2026-03-14 03:12:44", "tool_severity": "critical",
+    "rule": "Security audit log cleared",
+    "host": "DC01", "user": "svc_backup", "src_ip": "10.0.4.77",
+    "asset": {"name": "DC01", "criticality": "critical", "note": "Domain controller"},
+    "evidence": [
+      "03:12:44 Event 1102: audit log cleared on DC01 by CORP\\svc_backup",
+      "03:10:02 Event 4624 logon type 3 for svc_backup from 10.0.4.77 (a workstation, not the backup server)",
+      "svc_backup normally logs on only from BKP-01"
+    ],
+    "context": ["No change ticket or maintenance window exists for this time."]
+  },
+  {
+    "id": "A-007", "time": "2026-03-14 04:12:30", "tool_severity": "medium",
+    "rule": "Large outbound data transfer",
+    "host": "FILESRV-02", "user": "-", "src_ip": "10.0.2.20",
+    "asset": {"name": "FILESRV-02", "criticality": "high", "note": "File server holding HR and finance shares"},
+    "evidence": [
+      "03:40-04:12 FILESRV-02 sent 2.3 GB to 203.0.113.150 over HTTPS",
+      "Destination has never been contacted by any company host before",
+      "Normal nightly upload for this server is about 50 MB to the backup provider",
+      "03:31 archive created: C:\\Temp\\data.7z"
+    ],
+    "context": ["No scheduled job or change ticket explains this transfer."]
+  },
+  {
+    "id": "A-008", "time": "2026-03-14 10:02:10", "tool_severity": "medium",
+    "rule": "Account lockout",
+    "host": "DC01", "user": "amit", "src_ip": "10.0.0.21",
+    "asset": {"name": "amit account", "criticality": "low", "note": "Standard user account"},
+    "evidence": [
+      "10:01 five failed logons for amit (4625, bad password) from 10.0.0.21 (his own laptop)",
+      "10:02 account locked out (4740)",
+      "10:09 helpdesk unlocked the account; amit logged on successfully from 10.0.0.21"
+    ],
+    "context": ["Amit changed his password yesterday; a mapped drive on his laptop may still use the old one."]
+  },
+  {
+    "id": "A-009", "time": "2026-03-14 09:30:00", "tool_severity": "medium",
+    "rule": "User-reported phishing email",
+    "host": "mail-gw", "user": "ravi", "src_ip": "203.0.113.77",
+    "asset": {"name": "user mailboxes", "criticality": "medium", "note": "Several staff received the email"},
+    "evidence": [
+      "Subject: Action required: your password expires today",
+      "From micr0soft-account-verify.example; SPF=fail, DMARC=fail",
+      "Link goes to http://micr0soft-account-verify.example/login",
+      "Proxy log: ravi visited the link at 09:15, sneha at 09:21",
+      "Proxy log: sneha sent a POST request to the page (a form was submitted)"
+    ],
+    "context": ["The domain is not an official Microsoft domain."]
+  },
+  {
+    "id": "A-010", "time": "2026-03-14 13:25:00", "tool_severity": "medium",
+    "rule": "Possible DGA domain lookups",
+    "host": "WS-ACCT-03", "user": "meera", "src_ip": "10.0.3.18",
+    "asset": {"name": "WS-ACCT-03", "criticality": "medium", "note": "Accounts team workstation"},
+    "evidence": [
+      "WS-ACCT-03 made 420 DNS queries for random-looking names in 10 minutes (qxkzpwd3.example, hjw8ake2.example ...)",
+      "96% of the answers were NXDOMAIN",
+      "Two of the names resolved to 203.0.113.99"
+    ],
+    "context": ["No known application on this workstation behaves this way."]
+  },
+  {
+    "id": "A-011", "time": "2026-03-14 14:05:30", "tool_severity": "high",
+    "rule": "New local administrator account created",
+    "host": "SRV-FILE-01", "user": "it_admin", "src_ip": "10.0.1.10",
+    "asset": {"name": "SRV-FILE-01", "criticality": "high", "note": "File server"},
+    "evidence": [
+      "14:05 Event 4720: user 'tmp_support' created on SRV-FILE-01 by it_admin",
+      "14:05 Event 4732: tmp_support added to the local Administrators group"
+    ],
+    "context": ["Change ticket CHG-2055 (approved, 13:30-15:00) covers a temporary vendor support account.", "it_admin is the on-duty system administrator."]
+  },
+  {
+    "id": "A-012", "time": "2026-03-14 16:20:11", "tool_severity": "high",
+    "rule": "Malware detected by endpoint protection",
+    "host": "LAB-PC-02", "user": "trainee", "src_ip": "10.0.9.12",
+    "asset": {"name": "LAB-PC-02", "criticality": "low", "note": "Security training lab machine"},
+    "evidence": [
+      "16:20 'EICAR-Test-File' detected in C:\\Users\\trainee\\Desktop\\eicar.com",
+      "File quarantined; no process was executed"
+    ],
+    "context": ["LAB-PC-02 is in the security training lab, where the EICAR test file is used on purpose."]
+  }
+]
